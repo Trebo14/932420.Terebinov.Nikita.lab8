@@ -37,7 +37,7 @@ function updateIngredient(id, name, quantity, unit, callback) {
         if (err)
             return callback(err);
         if (this.changes === 0)
-            return callback(new Error('Ингредиент с таким id не найден.'));
+            return callback(new Error('Ингредиент с таким ID не найден.'));
 
         const updatedIngredient = {
             id,
@@ -55,7 +55,7 @@ function deleteIngredient(id, callback) {
         if (err)
             return callback(err);
         if (this.changes === 0)
-            return callback(new Error('Ингредиент с таким id не найден.'));
+            return callback(new Error('Ингредиент с таким ID не найден.'));
 
         callback(null, { message: 'Ингредиент успешно удалён.' });
     });
