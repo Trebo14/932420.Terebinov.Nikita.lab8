@@ -1,6 +1,5 @@
 # Recipe Book - Entity Relationship Diagram
 
-
 ```mermaid
 erDiagram
     RECIPES ||--o{ INGREDIENTS : contains
@@ -8,7 +7,7 @@ erDiagram
     INTEGER id PK
     TEXT name
     TEXT difficulty
-    INTEGER cooking\_time
+    INTEGER cooking_time
     TEXT instructions
     }
 
