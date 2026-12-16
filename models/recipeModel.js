@@ -13,6 +13,7 @@ function createRecipe(name, difficulty, cooking_time, instructions, callback) {
             cooking_time,
             instructions
         };
+
         callback(null, newRecipe);
     });
 }
@@ -56,6 +57,7 @@ function updateRecipe(id, name, difficulty, cooking_time, instructions, callback
             cooking_time,
             instructions
         };
+
         callback(null, updatedRecipe);
     });
 }
@@ -66,6 +68,7 @@ function deleteRecipe(id, callback) {
             return callback(err);
         if (this.changes === 0)
             return callback(new Error('Рецепт с таким id не найден.'));
+
         callback(null, { message: 'Рецепт успешно удалён.' });
     });
 }
