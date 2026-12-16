@@ -11,6 +11,7 @@ const timeFilter = document.getElementById('time-filter');
 
 const filtersForm = document.getElementById('filters-form');
 const addRecipeButton = document.getElementById('add-recipe-button');
+const recipeDialogTitle = document.getElementById('recipe-dialog-title');
 const recipeDialog = document.getElementById('recipe-dialog');
 const recipeForm = document.getElementById('recipe-form');
 
@@ -29,6 +30,9 @@ const ingredientRecipeIdInput = document.getElementById('ingredient-recipe-id');
 const ingredientNameInput = document.getElementById('ingredient-name');
 const ingredientQuantityInput = document.getElementById('ingredient-quantity');
 const ingredientUnitInput = document.getElementById('ingredient-unit');
+
+const cancelRecipeButton = document.getElementById('cancel-recipe-button');
+const cancelIngredientButton = document.getElementById('cancel-ingredient-button');
 
 let editingIngredientId = null;
 
@@ -105,20 +109,6 @@ function deleteIngredient(id) {
         method: 'DELETE'
     });
 }
-
-async function checkApiConnection() {
-    try {
-        const recipes = await getAllRecipes();
-
-        console.log('Подключение к API прошло успешно!');
-        console.log('Полученные рецепты:', recipes);
-    }
-    catch (error) {
-        console.error('Ошибка подключения к API:', error.message);
-    }
-}
-
-checkApiConnection();
 
 async function createRecipeCard(recipe) {
     const template = document.getElementById('recipe-card-template');
@@ -219,7 +209,7 @@ function updateTotalCookingTime(recipes) {
 
 difficultyFilter.addEventListener('change', loadRecipes);
 
-timeFilter.addEventListener('input', loadRecipes);
+timeFilter.addEventListener('change', loadRecipes);
 
 filtersForm.addEventListener('reset', () => {
     setTimeout(loadRecipes, 0);
@@ -230,6 +220,7 @@ loadRecipes();
 addRecipeButton.addEventListener('click', () => {
     recipeForm.reset();
     recipeIdInput.value = '';
+    recipeDialogTitle.textContent = 'Добавить рецепт';
     recipeDialog.showModal();
 });
 
@@ -272,7 +263,7 @@ recipesContainer.addEventListener('click', async (event) => {
             recipeDifficultyInput.value = recipe.difficulty;
             recipeTimeInput.value = recipe.cooking_time;
             recipeInstructionsInput.value = recipe.instructions;
-
+            recipeDialogTitle.textContent = 'Редактировать рецепт';
             recipeDialog.showModal();
         }
         catch (error) {
@@ -405,4 +396,16 @@ ingredientForm.addEventListener('submit', async (event) => {
     catch (error) {
         alert(error.message);
     }
+});
+
+cancelRecipeButton.addEventListener('click', () => {
+    recipeDialog.close();
+    recipeForm.reset();
+    recipeIdInput.value = '';
+});
+
+cancelIngredientButton.addEventListener('click', () => {
+    ingredientDialog.close();
+    ingredientForm.reset();
+    editingIngredientId = null;
 });
