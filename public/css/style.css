@@ -1,0 +1,262 @@
+:root {
+    --primary-color: #4f7655;
+    --primary-hover: #3d6044;
+    --background-color: #f5f7f4;
+    --card-color: #ffffff;
+    --text-color: #26332a;
+    --muted-color: #6b776e;
+    --border-color: #dfe5df;
+    --danger-color: #c94c4c;
+    --border-radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+.site-header {
+    background-color: var(--card-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 24px;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.logo {
+    color: var(--primary-color);
+    font-size: 24px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.app-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.sidebar {
+    background-color: var(--card-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+}
+
+.sidebar h2 {
+    margin-top: 0;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--card-color);
+    color: var(--text-color);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--primary-color);
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button:hover {
+    background-color: var(--primary-hover);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#reset-filters,
+#cancel-recipe-button,
+#cancel-ingredient-button {
+    background-color: #e8ece8;
+    color: var(--text-color);
+}
+
+#reset-filters:hover,
+#cancel-recipe-button:hover,
+#cancel-ingredient-button:hover {
+    background-color: #d8e0d8;
+}
+
+.delete-recipe-button {
+    background-color: var(--danger-color);
+}
+
+.main-content {
+    min-width: 0;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.page-heading h1 {
+    margin: 0;
+}
+
+.recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.recipe-card {
+    background-color: var(--card-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.recipe-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.recipe-card-title {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.recipe-card-time,
+.recipe-card-difficulty {
+    color: var(--muted-color);
+}
+
+.recipe-instructions,
+.recipe-ingredients {
+    margin-top: 20px;
+}
+
+.recipe-steps,
+.ingredient-list {
+    padding-left: 22px;
+}
+
+.recipe-actions,
+.dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+dialog {
+    width: min(520px, calc(100% - 32px));
+    max-height: 85vh;
+    overflow-y: auto;
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 24px;
+    color: var(--text-color);
+    background-color: var(--card-color);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+dialog h2 {
+    margin-top: 0;
+}
+
+dialog form {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 768px) {
+    .app-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-content {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .site-header {
+        padding: 14px;
+    }
+
+    .app-layout {
+        padding: 14px;
+    }
+
+    .recipe-card {
+        padding: 16px;
+    }
+
+    .recipe-actions button {
+        flex: 1;
+    }
+}
