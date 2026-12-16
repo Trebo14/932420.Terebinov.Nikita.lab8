@@ -1,5 +1,27 @@
 const API_BASE = '/api';
 
+const difficultyNames = {
+    easy: 'Лёгкая',
+    medium: 'Средняя',
+    hard: 'Сложная'
+};
+
+const difficultyFilter = document.getElementById('difficulty-filter');
+const timeFilter = document.getElementById('time-filter');
+
+const filtersForm = document.getElementById('filters-form');
+const addRecipeButton = document.getElementById('add-recipe-button');
+const recipeDialog = document.getElementById('recipe-dialog');
+const recipeForm = document.getElementById('recipe-form');
+
+const recipeIdInput = document.getElementById('recipe-id');
+const recipeNameInput = document.getElementById('recipe-name');
+const recipeDifficultyInput = document.getElementById('recipe-difficulty');
+const recipeTimeInput = document.getElementById('recipe-time');
+const recipeInstructionsInput = document.getElementById('recipe-instructions');
+
+const recipesContainer = document.getElementById('recipes-container');
+
 async function apiRequest(endpoint, options = {}) {
     const response = await fetch(`${API_BASE}${endpoint}`, options);
     const data = await response.json();
@@ -78,7 +100,7 @@ async function checkApiConnection() {
     try {
         const recipes = await getAllRecipes();
 
-        console.log('Подключение к API успешно!');
+        console.log('Подключение к API прошло успешно!');
         console.log('Полученные рецепты:', recipes);
     }
     catch (error) {
@@ -87,3 +109,182 @@ async function checkApiConnection() {
 }
 
 checkApiConnection();
+
+async function createRecipeCard(recipe) {
+    const template = document.getElementById('recipe-card-template');
+    const card = template.content.cloneNode(true);
+    const cardElement = card.querySelector('.recipe-card');
+    cardElement.dataset.recipeId = recipe.id;
+    card.querySelector('.recipe-card-title').textContent = recipe.name;
+    card.querySelector('.recipe-card-difficulty').textContent =
+        difficultyNames[recipe.difficulty];
+    card.querySelector('.recipe-card-time').textContent =
+        `Время приготовления: ${recipe.cooking_time} минут`;
+    const stepsContainer = card.querySelector('.recipe-steps');
+    const steps = recipe.instructions
+        .split(/\r?\n/)
+        .map(step => step.trim())
+        .filter(step => step !== '');
+    steps.forEach(step => {
+        const li = document.createElement('li');
+        li.textContent = step;
+        stepsContainer.appendChild(li);
+    });
+    const ingredients = await getIngredientsByRecipeId(recipe.id);
+    const ingredientList = card.querySelector('.ingredient-list');
+
+    if (ingredients.length === 0) {
+        const li = document.createElement('li');
+        li.textContent = 'Ингредиентов пока нет.';
+        ingredientList.appendChild(li);
+    }
+    else {
+        ingredients.forEach(ingredient => {
+            const li = document.createElement('li');
+            li.textContent =
+                `${ingredient.name} — ${ingredient.quantity} ${ingredient.unit}`;
+            ingredientList.appendChild(li);
+        });
+    }
+
+    return card;
+}
+
+async function loadRecipes() {
+    const recipesContainer = document.getElementById('recipes-container');
+
+    try {
+        const recipes = await getAllRecipes();
+        updateTotalCookingTime(recipes);
+        const filteredRecipes = filterRecipes(recipes);
+        recipesContainer.replaceChildren();
+        if (filteredRecipes.length === 0) {
+            const emptyMessage = document.createElement('p');
+            emptyMessage.textContent = recipes.length === 0
+                ? 'Пока рецептов нет.'
+                : 'По заданным фильтрам рецепты не найдены.';
+            recipesContainer.appendChild(emptyMessage);
+            return;
+        }
+
+        for (const recipe of filteredRecipes) {
+            const card = await createRecipeCard(recipe);
+            recipesContainer.appendChild(card);
+        }
+    }
+    catch (error) {
+        console.error('Ошибка загрузки рецептов:', error.message);
+        recipesContainer.replaceChildren();
+        const errorMessage = document.createElement('p');
+        errorMessage.textContent = 'Не удалось загрузить рецепты.';
+        recipesContainer.appendChild(errorMessage);
+    }
+}
+
+function filterRecipes(recipes) {
+    const selectedDifficulty = difficultyFilter.value;
+    const maxTime = Number(timeFilter.value);
+
+    return recipes.filter(recipe => {
+        const matchesDifficulty =
+            selectedDifficulty === '' ||
+            recipe.difficulty === selectedDifficulty;
+
+        const matchesTime =
+            !timeFilter.value ||
+            recipe.cooking_time <= maxTime;
+
+        return matchesDifficulty && matchesTime;
+    });
+}
+
+function calculateTotalCookingTime(recipes) {
+    return recipes.reduce((total, recipe) => {
+        return total + recipe.cooking_time;
+    }, 0);
+}
+
+function updateTotalCookingTime(recipes) {
+    const totalTimeElement = document.getElementById('total-cooking-time');
+    const totalTime = calculateTotalCookingTime(recipes);
+    totalTimeElement.textContent = `${totalTime} минут`;
+}
+
+difficultyFilter.addEventListener('change', loadRecipes);
+
+timeFilter.addEventListener('input', loadRecipes);
+
+filtersForm.addEventListener('reset', () => {
+    setTimeout(loadRecipes, 0);
+});
+
+loadRecipes();
+
+addRecipeButton.addEventListener('click', () => {
+    recipeForm.reset();
+    recipeIdInput.value = '';
+    recipeDialog.showModal();
+});
+
+recipeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const recipeData = {
+        name: recipeNameInput.value.trim(),
+        difficulty: recipeDifficultyInput.value,
+        cooking_time: Number(recipeTimeInput.value),
+        instructions: recipeInstructionsInput.value.trim()
+    };
+
+    try {
+        if (recipeIdInput.value)
+            await updateRecipe(recipeIdInput.value, recipeData);
+        else
+            await createRecipe(recipeData);
+
+        recipeDialog.close();
+        recipeForm.reset();
+        await loadRecipes();
+    }
+    catch (error) {
+        alert(error.message);
+    }
+});
+
+recipesContainer.addEventListener('click', async (event) => {
+    const card = event.target.closest('.recipe-card');
+    if (!card)
+        return;
+
+    const recipeId = card.dataset.recipeId;
+    if (event.target.closest('.edit-recipe-button')) {
+        try {
+            const recipe = await getRecipeById(recipeId);
+            recipeIdInput.value = recipe.id;
+            recipeNameInput.value = recipe.name;
+            recipeDifficultyInput.value = recipe.difficulty;
+            recipeTimeInput.value = recipe.cooking_time;
+            recipeInstructionsInput.value = recipe.instructions;
+
+            recipeDialog.showModal();
+        }
+        catch (error) {
+            alert(error.message);
+        }
+    }
+
+    if (event.target.closest('.delete-recipe-button')) {
+        const confirmed = confirm('Удалить этот рецепт?');
+
+        if (!confirmed)
+            return;
+
+        try {
+            await deleteRecipe(recipeId);
+            await loadRecipes();
+        }
+        catch (error) {
+            alert(error.message);
+        }
+    }
+});
