@@ -165,54 +165,6 @@
     </form>
     </dialog>
 
-    <dialog id="ingredient-dialog">
-    <form id="ingredient-form">
-
-        <h2>Добавить ингредиент</h2>
-
-        <input type="hidden" id="ingredient-recipe-id">
-
-        <div class="form-group">
-            <label for="ingredient-name">Название:</label>
-            <input type="text" id="ingredient-name" required>
-        </div>
-
-        <div class="form-group">
-            <label for="ingredient-quantity">Количество:</label>
-            <input
-                type="number"
-                id="ingredient-quantity"
-                min="0.01"
-                step="any"
-                required
-            >
-        </div>
-
-        <div class="form-group">
-            <label for="ingredient-unit">Единица измерения:</label>
-            <input
-                type="text"
-                id="ingredient-unit"
-                placeholder="г, мл, шт."
-                required
-            >
-        </div>
-
-        <div class="dialog-actions">
-            <button type="button" id="cancel-ingredient-button">
-                Отмена
-            </button>
-
-            <button type="submit">
-                Добавить
-            </button>
-        </div>
-
-    </form>
-    </dialog>
-
-    <template id="recipe-card-template">
-
     <article class="recipe-card">
 
         <div class="recipe-card-header">
