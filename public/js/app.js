@@ -22,6 +22,16 @@ const recipeInstructionsInput = document.getElementById('recipe-instructions');
 
 const recipesContainer = document.getElementById('recipes-container');
 
+const ingredientDialog = document.getElementById('ingredient-dialog');
+const ingredientForm = document.getElementById('ingredient-form');
+
+const ingredientRecipeIdInput = document.getElementById('ingredient-recipe-id');
+const ingredientNameInput = document.getElementById('ingredient-name');
+const ingredientQuantityInput = document.getElementById('ingredient-quantity');
+const ingredientUnitInput = document.getElementById('ingredient-unit');
+
+let editingIngredientId = null;
+
 async function apiRequest(endpoint, options = {}) {
     const response = await fetch(`${API_BASE}${endpoint}`, options);
     const data = await response.json();
@@ -140,12 +150,9 @@ async function createRecipeCard(recipe) {
     }
     else {
         ingredients.forEach(ingredient => {
-            const li = document.createElement('li');
-            li.textContent =
-                `${ingredient.name} — ${ingredient.quantity} ${ingredient.unit}`;
-            ingredientList.appendChild(li);
+            ingredientList.appendChild(createIngredientItem(ingredient));
         });
-    }
+    }  
 
     return card;
 }
@@ -286,5 +293,116 @@ recipesContainer.addEventListener('click', async (event) => {
         catch (error) {
             alert(error.message);
         }
+    }
+});
+
+function createIngredientItem(ingredient) {
+    const li = document.createElement('li');
+    li.className = 'ingredient-item';
+
+    li.dataset.ingredientId = ingredient.id;
+    li.dataset.name = ingredient.name;
+    li.dataset.quantity = ingredient.quantity;
+    li.dataset.unit = ingredient.unit;
+
+    const text = document.createElement('span');
+    text.textContent =
+        `${ingredient.name} — ${ingredient.quantity} ${ingredient.unit}`;
+
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'edit-ingredient-button';
+    editButton.textContent = 'Изменить';
+
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'delete-ingredient-button';
+    deleteButton.textContent = 'Удалить';
+
+    li.appendChild(text);
+    li.appendChild(editButton);
+    li.appendChild(deleteButton);
+
+    return li;
+}
+
+recipesContainer.addEventListener('click', async (event) => {
+    const addButton = event.target.closest('.add-ingredient-button');
+
+    if (addButton) {
+        const card = addButton.closest('.recipe-card');
+        ingredientForm.reset();
+        editingIngredientId = null;
+        ingredientRecipeIdInput.value = card.dataset.recipeId;
+        ingredientDialog.showModal();
+        return;
+    }
+
+    const editButton = event.target.closest('.edit-ingredient-button');
+
+    if (editButton) {
+        const card = editButton.closest('.recipe-card');
+        const ingredientItem = editButton.closest('.ingredient-item');
+
+        editingIngredientId = ingredientItem.dataset.ingredientId;
+
+        ingredientRecipeIdInput.value = card.dataset.recipeId;
+        ingredientNameInput.value = ingredientItem.dataset.name;
+        ingredientQuantityInput.value = ingredientItem.dataset.quantity;
+        ingredientUnitInput.value = ingredientItem.dataset.unit;
+
+        ingredientDialog.showModal();
+        return;
+    }
+
+    const deleteButton = event.target.closest('.delete-ingredient-button');
+
+    if (deleteButton) {
+        const ingredientItem = deleteButton.closest('.ingredient-item');
+        const ingredientId = ingredientItem.dataset.ingredientId;
+
+        const confirmed = confirm('Удалить этот ингредиент?');
+
+        if (!confirmed)
+            return;
+
+        try {
+            await deleteIngredient(ingredientId);
+            await loadRecipes();
+        }
+        catch (error) {
+            alert(error.message);
+        }
+    }
+});
+
+ingredientForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const ingredientData = {
+        name: ingredientNameInput.value.trim(),
+        quantity: Number(ingredientQuantityInput.value),
+        unit: ingredientUnitInput.value.trim()
+    };
+
+    try {
+        if (editingIngredientId !== null) {
+            await updateIngredient(editingIngredientId, ingredientData);
+        }
+        else {
+            await addIngredient(
+                ingredientRecipeIdInput.value,
+                ingredientData
+            );
+        }
+
+        ingredientDialog.close();
+        ingredientForm.reset();
+        editingIngredientId = null;
+
+        await loadRecipes();
+    }
+    catch (error) {
+        alert(error.message);
     }
 });
