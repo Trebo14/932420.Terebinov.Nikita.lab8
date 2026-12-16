@@ -115,6 +115,11 @@ button:hover {
     background-color: var(--primary-hover);
 }
 
+button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
 button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -133,7 +138,8 @@ button:disabled {
     background-color: #d8e0d8;
 }
 
-.delete-recipe-button {
+.delete-recipe-button,
+.delete-ingredient-button {
     background-color: var(--danger-color);
 }
 

@@ -23,16 +23,75 @@
 
     <main class="app-layout">
 
-    <aside class="sidebar">
-        <h2>Фильтры</h2>
+        <aside class="sidebar">
+            <h2>Фильтры</h2>
 
-        <form id="filters-form">
+            <form id="filters-form">
+                <div class="form-group">
+                    <label for="difficulty-filter">Сложность:</label>
+
+                    <select id="difficulty-filter">
+                        <option value="">Любая</option>
+                        <option value="easy">Лёгкая</option>
+                        <option value="medium">Средняя</option>
+                        <option value="hard">Сложная</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="time-filter">
+                        Максимальное время (минуты):
+                    </label>
+
+                    <input
+                        type="number"
+                        id="time-filter"
+                        min="1"
+                        step="1"
+                        placeholder="Например, 30"
+                    >
+                </div>
+
+                <button type="reset" id="reset-filters">
+                    Сбросить фильтры
+                </button>
+            </form>
+        </aside>
+
+        <section class="main-content">
+            <div class="page-heading">
+                <h1>Мои рецепты</h1>
+
+                <p>
+                    Суммарное время:
+                    <output id="total-cooking-time">0 минут</output>
+                </p>
+            </div>
+
+            <div id="recipes-container" class="recipes-grid"></div>
+        </section>
+
+    </main>
+
+    <dialog
+        id="recipe-dialog"
+        aria-labelledby="recipe-dialog-title"
+    >
+        <form id="recipe-form">
+
+            <h2 id="recipe-dialog-title">Добавить рецепт</h2>
+
+            <input type="hidden" id="recipe-id">
 
             <div class="form-group">
-                <label for="difficulty-filter">Сложность:</label>
+                <label for="recipe-name">Название:</label>
+                <input type="text" id="recipe-name" required>
+            </div>
 
-                <select id="difficulty-filter">
-                    <option value="">Любая</option>
+            <div class="form-group">
+                <label for="recipe-difficulty">Сложность:</label>
+
+                <select id="recipe-difficulty" required>
                     <option value="easy">Лёгкая</option>
                     <option value="medium">Средняя</option>
                     <option value="hard">Сложная</option>
@@ -40,167 +99,144 @@
             </div>
 
             <div class="form-group">
-                <label for="time-filter">Максимальное время (минуты):</label>
+                <label for="recipe-time">
+                    Время приготовления (минуты):
+                </label>
 
                 <input
                     type="number"
-                    id="time-filter"
+                    id="recipe-time"
                     min="1"
-                    placeholder="Например, 30"
+                    step="1"
+                    required
                 >
             </div>
 
-            <button type="reset" id="reset-filters">
-                Сбросить фильтры
-            </button>
+            <div class="form-group">
+                <label for="recipe-instructions">
+                    Шаги приготовления:
+                </label>
+
+                <textarea
+                    id="recipe-instructions"
+                    rows="6"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="dialog-actions">
+                <button type="button" id="cancel-recipe-button">
+                    Отмена
+                </button>
+
+                <button type="submit">
+                    Сохранить
+                </button>
+            </div>
 
         </form>
-    </aside>
-
-    <section class="main-content">
-        <div class="page-heading">
-            <h1>Мои рецепты</h1>
-
-            <p>
-                Суммарное время:
-                <output id="total-cooking-time">0 минут</output>
-            </p>
-        </div>
-
-        <div id="recipes-container" class="recipes-grid">
-            <p id="empty-state">Пока рецептов нет.</p>
-        </div>
-    </section>
-
-    </main>
-
-    <dialog id="recipe-dialog">
-    <form id="recipe-form">
-
-        <h2 id="recipe-dialog-title">Добавить рецепт</h2>
-
-        <input type="hidden" id="recipe-id">
-
-        <div class="form-group">
-            <label for="recipe-name">Название:</label>
-            <input type="text" id="recipe-name" required>
-        </div>
-
-        <div class="form-group">
-            <label for="recipe-difficulty">Сложность:</label>
-
-            <select id="recipe-difficulty" required>
-                <option value="easy">Лёгкая</option>
-                <option value="medium">Средняя</option>
-                <option value="hard">Сложная</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="recipe-time">Время приготовления (минуты):</label>
-            <input type="number" id="recipe-time" min="1" step="1" required>
-        </div>
-
-        <div class="form-group">
-            <label for="recipe-instructions">Шаги приготовления:</label>
-            <textarea id="recipe-instructions" rows="6" required></textarea>
-        </div>
-
-        <div class="dialog-actions">
-            <button type="button" id="cancel-recipe-button">
-                Отмена
-            </button>
-
-            <button type="submit">
-                Сохранить
-            </button>
-        </div>
-
-    </form>
     </dialog>
 
-    <dialog id="ingredient-dialog">
-    <form id="ingredient-form">
+    <dialog
+        id="ingredient-dialog"
+        aria-labelledby="ingredient-dialog-title"
+    >
+        <form id="ingredient-form">
 
-        <h2>Добавить ингредиент</h2>
+            <h2 id="ingredient-dialog-title">
+                Добавить ингредиент
+            </h2>
 
-        <input type="hidden" id="ingredient-recipe-id">
+            <input type="hidden" id="ingredient-recipe-id">
 
-        <div class="form-group">
-            <label for="ingredient-name">Название:</label>
-            <input type="text" id="ingredient-name" required>
-        </div>
+            <div class="form-group">
+                <label for="ingredient-name">Название:</label>
+                <input type="text" id="ingredient-name" required>
+            </div>
 
-        <div class="form-group">
-            <label for="ingredient-quantity">Количество:</label>
-            <input
-                type="number"
-                id="ingredient-quantity"
-                min="0.01"
-                step="any"
-                required
-            >
-        </div>
+            <div class="form-group">
+                <label for="ingredient-quantity">Количество:</label>
 
-        <div class="form-group">
-            <label for="ingredient-unit">Единица измерения:</label>
-            <input
-                type="text"
-                id="ingredient-unit"
-                placeholder="г, мл, шт."
-                required
-            >
-        </div>
+                <input
+                    type="number"
+                    id="ingredient-quantity"
+                    min="0.01"
+                    step="any"
+                    required
+                >
+            </div>
 
-        <div class="dialog-actions">
-            <button type="button" id="cancel-ingredient-button">
-                Отмена
-            </button>
+            <div class="form-group">
+                <label for="ingredient-unit">
+                    Единица измерения:
+                </label>
 
-            <button type="submit">
-                Добавить
-            </button>
-        </div>
+                <input
+                    type="text"
+                    id="ingredient-unit"
+                    placeholder="г, мл, шт."
+                    required
+                >
+            </div>
 
-    </form>
+            <div class="dialog-actions">
+                <button type="button" id="cancel-ingredient-button">
+                    Отмена
+                </button>
+
+                <button type="submit">
+                    Добавить
+                </button>
+            </div>
+
+        </form>
     </dialog>
 
     <template id="recipe-card-template">
-    <article class="recipe-card">
+        <article class="recipe-card">
 
-        <div class="recipe-card-header">
-            <h2 class="recipe-card-title"></h2>
-            <span class="recipe-card-difficulty"></span>
-        </div>
+            <div class="recipe-card-header">
+                <h2 class="recipe-card-title"></h2>
+                <span class="recipe-card-difficulty"></span>
+            </div>
 
-        <p class="recipe-card-time"></p>
+            <p class="recipe-card-time"></p>
 
-        <section class="recipe-instructions">
-            <h3>Приготовление</h3>
-            <ol class="recipe-steps"></ol>
-        </section>
+            <section class="recipe-instructions">
+                <h3>Приготовление</h3>
+                <ol class="recipe-steps"></ol>
+            </section>
 
-        <section class="recipe-ingredients">
-            <h3>Ингредиенты</h3>
+            <section class="recipe-ingredients">
+                <h3>Ингредиенты</h3>
 
-            <ul class="ingredient-list"></ul>
+                <ul class="ingredient-list"></ul>
 
-            <button type="button" class="add-ingredient-button">
-                Добавить ингредиент
-            </button>
-        </section>
+                <button
+                    type="button"
+                    class="add-ingredient-button"
+                >
+                    Добавить ингредиент
+                </button>
+            </section>
 
-        <div class="recipe-actions">
-            <button type="button" class="edit-recipe-button">
-                Изменить
-            </button>
+            <div class="recipe-actions">
+                <button
+                    type="button"
+                    class="edit-recipe-button"
+                >
+                    Изменить
+                </button>
 
-            <button type="button" class="delete-recipe-button">
-                Удалить
-            </button>
-        </div>
+                <button
+                    type="button"
+                    class="delete-recipe-button"
+                >
+                    Удалить
+                </button>
+            </div>
 
-    </article>
+        </article>
     </template>
 
 </body>
