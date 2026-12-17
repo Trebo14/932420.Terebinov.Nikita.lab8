@@ -208,9 +208,11 @@ npm start
 
 ### Примеры
 
-! [] (examples/2.png)
-! [] (examples/3.png)
-! [] (examples/1.png)
+![](examples/2.png)
+<br>
+![](examples/3.png)
+<br>
+![](examples/1.png)
 
 ## Автор
 
